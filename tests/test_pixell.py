@@ -299,6 +299,15 @@ class PixelTests(unittest.TestCase):
         
         
 
+    def test_sexagesimal_sign(self):
+        # The sign must survive also when the whole degrees are zero
+        for dec, dms in [(-0.5, "-00:30:"), (0.5, "+00:30:"), (0, "+00:00:"),
+                (-10.25, "-10:15:"), (10.25, "+10:15:")]:
+            assert u.format_sexa(dec).startswith(dms)
+        for dec, name in [(-0.5, "J100000-03000"), (0.5, "J100000+03000"),
+                (-10.25, "J100000-101500"), (10.25, "J100000+101500")]:
+            assert u.jname(150, dec) == name
+
     def test_almxfl(self):
         import healpy as hp
 
