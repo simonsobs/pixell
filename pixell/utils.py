@@ -3498,20 +3498,26 @@ def from_sexa(sign, deg, min, sec):
 	"""Reconstruct a decimal number from the sexagesimal representation."""
 	return sign*(deg+min/60+sec/3600)
 
-def format_sexa(x, fmt="%(deg)+03d:%(min)02d:%(sec)06.2f"):
+def format_sexa(x, fmt="%(sign)s%(adeg)02d:%(min)02d:%(sec)06.2f"):
+	"""Format a number in decimal degrees x as a sexagesimal string. The available
+	variables in fmt are sign ("+" or "-"), adeg (unsigned degrees), min, sec and
+	deg (signed degrees). deg can't represent the sign when -1 < x < 0, so prefer
+	sign and adeg."""
 	sign, deg, min, sec = to_sexa(x)
-	return fmt % {"deg": sign*deg, "min": min, "sec": sec}
+	return fmt % {"sign": "-" if sign < 0 else "+", "adeg": deg, "deg": sign*deg, "min": min, "sec": sec}
 
-def jname(ra, dec, fmt="J%(ra_H)02d%(ra_M)02d%(ra_S)02d%(dec_d)+02d%(dec_m)02d%(dec_s)02d", tag=None, sep=" "):
+def jname(ra, dec, fmt="J%(ra_H)02d%(ra_M)02d%(ra_S)02d%(dec_sign)s%(dec_ad)d%(dec_m)02d%(dec_s)02d", tag=None, sep=" "):
 	"""Build a systematic object name for the given ra/dec in degrees. The format
 	is specified using the format string fmt. The default format string is
-	'J%(ra_H)02d%(ra_M)02d%(ra_S)02d%(dec_d)+02d%(dec_m)02d%(dec_s)02d'. This is
+	'J%(ra_H)02d%(ra_M)02d%(ra_S)02d%(dec_sign)s%(dec_ad)d%(dec_m)02d%(dec_s)02d'. This is
 	not fully compliant with the IAU specification, but it's what is used in ACT.
 	Formatting uses standard python string interpolation. The available variables are
 	ra:  right ascension in decimal degrees
 	dec: declination in decimal degrees
 	ra_d,  ra_m,  ra_s:  sexagesimal degrees, arcmins and arcsecs of right ascensions
 	dec_d, dec_m, dec_s: sexagesimal degrees, arcmins and arcsecs of declination
+	dec_sign, dec_ad: sign ("+" or "-") and unsigned degrees of declination. Use these
+	  instead of dec_d to get the right sign for -1 < dec < 0, where dec_d is just 0
 	ra_H,  ra_M,  ra_S:  hours, minutes and seconds of right ascension
 	dec_H, rec_M, dec_S: hours, minutes and seconds of declination (doesn't make much sense)
 
@@ -3527,6 +3533,7 @@ def jname(ra, dec, fmt="J%(ra_H)02d%(ra_M)02d%(ra_S)02d%(dec_d)+02d%(dec_m)02d%(
 		"ra": ra, "dec": dec,
 		"ra_d" :rad[0]*rad[1], "ra_m" : rad[2], "ra_s" : rad[3],
 		"ra_H" :rah[0]*rah[1], "ra_M" : rah[2], "ra_S" : rah[3],
+		"dec_sign": "-" if ded[0] < 0 else "+", "dec_ad": ded[1],
 		"dec_d":ded[0]*ded[1], "dec_m": ded[2], "dec_s": ded[3],
 		"dec_H":deh[0]*deh[1], "dec_M": deh[2], "dec_S": deh[3]}
 
